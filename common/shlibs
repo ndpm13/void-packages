@@ -4712,3 +4712,4 @@ libggml-base.so.1 ggml-1.2.0_1
 libf3d.so.4 f3d-4.0.0_1
 libkissfft-float.so.131 kissfft-131.2.0_1
 libgsystemservice-0.so.0 libgsystemservice-0.3.0_1
+libglib-testing-0.so.0 libglib-testing-0.2.0_1
