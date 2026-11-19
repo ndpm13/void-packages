@@ -1,0 +1,37 @@
+# Template file for 'bazaar'
+pkgname=bazaar
+version=0.10.1
+revision=1
+archs="x86_64"
+build_style=meson
+hostmakedepends="pkg-config glib-devel gettext cmake
+ blueprint-compiler desktop-file-utils gtk4-update-icon-cache
+ python3-Babel"
+makedepends="gtk4-devel glib-devel libadwaita-devel libdex-devel
+ flatpak-devel AppStream-devel libxmlb-devel glycin-devel
+ glycin-gtk4-devel libyaml-devel libsoup3-devel json-glib-devel
+ libmd4c-devel libwebkitgtk60-devel libsecret-devel libproxy-devel
+ accountsservice-devel malcontent-devel gtksourceview5-devel
+ elogind-devel"
+depends="glycin-loaders"
+short_desc="FlatHub-first app store for GNOME"
+maintainer="Naz <ndpm13@ch-naseem.com>"
+license="GPL-3.0-or-later"
+homepage="https://usebazaar.org/"
+changelog="https://gitlab.gnome.org/World/bazaar/-/releases"
+distfiles="https://gitlab.gnome.org/World/bazaar/-/archive/v${version}/bazaar-v${version}.tar.gz"
+checksum=ff41ef89dbf00bc8a4d10b3070eb515b8880f157ad83035aea347d840addba9b
+
+post_install() {
+	rm ${DESTDIR}/usr/bin/bge-demo
+}
+
+bazaar-devel_package() {
+	short_desc+=" - development files"
+	depends="${sourcepkg}>=${version}_${revision}"
+	pkg_install() {
+		vmove usr/include
+		vmove usr/lib/pkgconfig
+		vmove usr/lib/*.so
+	}
+}

@@ -4716,3 +4716,4 @@ libglib-testing-0.so.0 libglib-testing-0.2.0_1
 libnss_malcontent.so.2 malcontent-0.14.0_2
 libmalcontent-ui-1.so.1 malcontent-0.14.0_2
 libmalcontent-0.so.0 malcontent-0.14.0_2
+libbge.so.0 bazaar-0.10.0_1

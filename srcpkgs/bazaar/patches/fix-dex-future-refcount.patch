@@ -1,0 +1,160 @@
+diff --git a/src/bz-application.c b/src/bz-application.c
+index 04f7cfd..4d2f1e6 100644
+--- a/src/bz-application.c
++++ b/src/bz-application.c
+@@ -629,7 +629,7 @@ bz_application_command_line (GApplication            *app,
+           bz_get_dex_stack_size (),
+           G_CALLBACK (load_groups_cache_fiber),
+           2,
+-          DEX_TYPE_FUTURE, cache_check,
++          G_TYPE_POINTER, dex_ref (cache_check),
+           BZ_TYPE_APPLICATION_MAP_FACTORY, self->entry_factory);
+       flatpak       = bz_flatpak_instance_new ();
+       installed_set = dex_scheduler_spawnv (
+@@ -637,7 +637,7 @@ bz_application_command_line (GApplication            *app,
+           bz_get_dex_stack_size (),
+           G_CALLBACK (retrieve_install_ids_fiber),
+           1,
+-          DEX_TYPE_FUTURE, flatpak);
++          G_TYPE_POINTER, dex_ref (flatpak));
+ 
+       wr   = bz_weak_ref_new (self);
+       init = dex_scheduler_spawnv (
+@@ -646,10 +646,10 @@ bz_application_command_line (GApplication            *app,
+           G_CALLBACK (init_fiber),
+           5,
+           BZ_TYPE_WEAK_REF, wr,
+-          DEX_TYPE_FUTURE, cache_check,
+-          DEX_TYPE_FUTURE, groups,
+-          DEX_TYPE_FUTURE, flatpak,
+-          DEX_TYPE_FUTURE, installed_set);
++          G_TYPE_POINTER, dex_ref (cache_check),
++          G_TYPE_POINTER, dex_ref (groups),
++          G_TYPE_POINTER, dex_ref (flatpak),
++          G_TYPE_POINTER, dex_ref (installed_set));
+       init = dex_future_finally (
+           init,
+           (DexFutureCallback) init_fiber_finally,
+@@ -1135,16 +1135,20 @@ init_fiber (BzWeakRef *wr,
+             DexFuture *flatpak,
+             DexFuture *installed_set)
+ {
+-  g_autoptr (BzApplication) self       = NULL;
+-  g_autoptr (GError) local_error       = NULL;
+-  CacheState cache_state               = 0;
+-  g_autoptr (GListModel) repos         = NULL;
+-  gboolean has_flathub                 = FALSE;
+-  gboolean cache_has_flathub           = FALSE;
+-  gboolean result                      = FALSE;
+-  g_autoptr (BzAuthState) auth_state   = NULL;
+-  g_autofree char *flathub_cache       = NULL;
+-  g_autoptr (GFile) flathub_cache_file = NULL;
++  g_autoptr (DexFuture) owned_cache_check   = cache_check;
++  g_autoptr (DexFuture) owned_groups        = groups;
++  g_autoptr (DexFuture) owned_flatpak       = flatpak;
++  g_autoptr (DexFuture) owned_installed_set = installed_set;
++  g_autoptr (BzApplication) self            = NULL;
++  g_autoptr (GError) local_error            = NULL;
++  CacheState cache_state                    = 0;
++  g_autoptr (GListModel) repos              = NULL;
++  gboolean has_flathub                      = FALSE;
++  gboolean cache_has_flathub                = FALSE;
++  gboolean result                           = FALSE;
++  g_autoptr (BzAuthState) auth_state        = NULL;
++  g_autofree char *flathub_cache            = NULL;
++  g_autoptr (GFile) flathub_cache_file      = NULL;
+ 
+   bz_weak_get_or_return_reject (self, &wr->ref);
+ 
+@@ -1264,7 +1268,7 @@ init_fiber (BzWeakRef *wr,
+           G_CALLBACK (enumerate_disk_groups_fiber),
+           2,
+           BZ_TYPE_WEAK_REF, wr,
+-          DEX_TYPE_FUTURE, groups),
++          G_TYPE_POINTER, dex_ref (groups)),
+       NULL);
+ 
+   fiber_load_synced_remotes (self);
+@@ -1421,13 +1425,14 @@ static DexFuture *
+ load_groups_cache_fiber (DexFuture               *cache_check,
+                          BzApplicationMapFactory *factory)
+ {
+-  g_autoptr (GError) local_error      = NULL;
+-  g_autofree char *groups_cache       = NULL;
+-  g_autoptr (GFile) groups_cache_file = NULL;
+-  g_autoptr (GBytes) bytes            = NULL;
+-  g_autoptr (GVariant) variant        = NULL;
+-  g_autoptr (GVariantIter) iter       = NULL;
+-  g_autoptr (GPtrArray) groups        = NULL;
++  g_autoptr (DexFuture) owned_cache_check = cache_check;
++  g_autoptr (GError) local_error          = NULL;
++  g_autofree char *groups_cache           = NULL;
++  g_autoptr (GFile) groups_cache_file     = NULL;
++  g_autoptr (GBytes) bytes                = NULL;
++  g_autoptr (GVariant) variant            = NULL;
++  g_autoptr (GVariantIter) iter           = NULL;
++  g_autoptr (GPtrArray) groups            = NULL;
+ 
+   dex_await (dex_ref (cache_check), NULL);
+ 
+@@ -1465,8 +1470,9 @@ load_groups_cache_fiber (DexFuture               *cache_check,
+ static DexFuture *
+ retrieve_install_ids_fiber (DexFuture *flatpak)
+ {
+-  g_autoptr (GError) local_error = NULL;
+-  g_autoptr (BzBackend) backend  = NULL;
++  g_autoptr (DexFuture) owned_flatpak = flatpak;
++  g_autoptr (GError) local_error      = NULL;
++  g_autoptr (BzBackend) backend       = NULL;
+ 
+   backend = dex_await_object (dex_ref (flatpak), &local_error);
+   if (backend == NULL)
+@@ -1479,10 +1485,11 @@ static DexFuture *
+ enumerate_disk_groups_fiber (BzWeakRef *wr,
+                              DexFuture *groups)
+ {
+-  g_autoptr (BzApplication) self = NULL;
+-  g_autoptr (GError) local_error = NULL;
+-  g_autoptr (GPtrArray) loaded   = NULL;
+-  gboolean has_flathub_group     = FALSE;
++  g_autoptr (DexFuture) owned_groups = groups;
++  g_autoptr (BzApplication) self     = NULL;
++  g_autoptr (GError) local_error     = NULL;
++  g_autoptr (GPtrArray) loaded       = NULL;
++  gboolean has_flathub_group         = FALSE;
+ 
+   bz_weak_get_or_return_reject (self, &wr->ref);
+ 
+diff --git a/src/search-index-write.c b/src/search-index-write.c
+index b0b5d64..a3fd48f 100644
+--- a/src/search-index-write.c
++++ b/src/search-index-write.c
+@@ -54,7 +54,7 @@ bz_write_search_index (GListModel *groups,
+       3,
+       G_TYPE_LIST_MODEL, groups,
+       G_TYPE_STRING, out_path,
+-      DEX_TYPE_FUTURE, wait_for);
++      G_TYPE_POINTER, dex_ref (wait_for));
+ }
+ 
+ static DexFuture *
+@@ -62,12 +62,13 @@ write_index_fiber (GListModel *groups,
+                    const char *out_path,
+                    DexFuture  *wait_for)
+ {
+-  g_autoptr (GError) local_error = NULL;
+-  g_autoptr (GByteArray) buf     = NULL;
+-  g_autoptr (GBytes) bytes       = NULL;
+-  g_autoptr (GFile) out_file     = NULL;
+-  guint   n_groups               = 0;
+-  guint32 count                  = 0;
++  g_autoptr (DexFuture) owned_wait_for = wait_for;
++  g_autoptr (GError) local_error       = NULL;
++  g_autoptr (GByteArray) buf           = NULL;
++  g_autoptr (GBytes) bytes             = NULL;
++  g_autoptr (GFile) out_file           = NULL;
++  guint   n_groups                     = 0;
++  guint32 count                        = 0;
+ 
+   dex_await (dex_ref (wait_for), NULL);
+   dex_await (dex_timeout_new_seconds (WRITE_DELAY_SECONDS), NULL);
