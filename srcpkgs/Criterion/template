@@ -1,7 +1,7 @@
 # Template file for 'Criterion'
 pkgname=Criterion
 version=2.4.3
-revision=1
+revision=2
 _debugbreak_commit=83bf7e933311b88613cbaadeced9c2e2c811054a
 _klib_commit=cdb7e9236dc47abf8da7ebd702cc6f7f21f0c502
 _nanopb_ver=0.4.9.1
