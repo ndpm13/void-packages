@@ -1,7 +1,7 @@
 # Template file for 'llvm23'
 pkgname=llvm23
 version=23.1.4
-revision=1
+revision=2
 build_wrksrc=llvm
 build_style=cmake
 _major="${version%%.*}"
@@ -63,9 +63,9 @@ else
 fi
 
 build_options="clang clang_tools_extra lld mlir libclc polly lldb flang bolt
- openmp offload lto graphviz full_debug"
+ openmp offload lto graphviz full_debug libc"
 build_options_default="clang clang_tools_extra lld libclc polly lldb
- mlir"
+ mlir libc"
 
 case "$XBPS_TARGET_MACHINE" in
 	x86_64*|aarch64*|riscv64*)
