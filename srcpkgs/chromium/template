@@ -2,7 +2,7 @@
 pkgname=chromium
 # See https://chromiumdash.appspot.com/releases?platform=Linux for the latest version
 version=158.0.8127.36
-revision=1
+revision=2
 archs="i686* x86_64* aarch64* armv7l*"
 _llvmver=23
 # grep 'CRUBIT_REVISION =' masterdir-*/builddir/chromium-*/tools/rust/update_rust.py
