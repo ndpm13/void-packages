@@ -2,7 +2,7 @@
 # keep in sync with gobject-introspection-bootstrap
 pkgname=gobject-introspection
 version=1.86.0
-revision=3
+revision=4
 build_style=meson
 build_helper="qemu"
 pycompile_dirs="usr/lib/gobject-introspection/giscanner"
