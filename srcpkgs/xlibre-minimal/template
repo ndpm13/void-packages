@@ -1,0 +1,12 @@
+# Template file for 'xlibre-minimal'
+pkgname=xlibre-minimal
+version=1.0
+revision=1
+metapackage=yes
+depends="xlibre-xserver xauth xinit xlibre-xf86-input-libinput"
+short_desc="Xlibre meta-package including xlibre-xserver and needed tools"
+maintainer="Naz <ndpm13@ch-naseem.com>"
+license="Public Domain"
+homepage="https://xlibre.net/"
+conflicts="xorg-minimal>=0"
+replaces="xorg-minimal>=0"
