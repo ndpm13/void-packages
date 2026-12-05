@@ -1,0 +1,24 @@
+# Template file for 'wasm-bindgen'
+pkgname=wasm-bindgen
+version=0.2.130
+revision=1
+archs="x86_64"
+build_wrksrc=crates/cli
+build_style=cargo
+short_desc="Command line interface of the \`#[wasm_bindgen]\` attribute and project"
+maintainer="Naz <ndpm13@ch-naseem.com>"
+license="MIT OR Apache-2.0"
+homepage="https://wasm-bindgen.github.io/wasm-bindgen/"
+distfiles="https://github.com/wasm-bindgen/wasm-bindgen/archive/refs/tags/${version}.tar.gz"
+checksum=d4adfbf05d68171bacfe07fef38e7de98e97aa51e06e53937e2786202d34c35b
+make_check=no # TODO
+
+post_extract() {
+	# https://github.com/rustwasm/wasm-bindgen/issues/1819
+	cp ${FILESDIR}/Cargo.lock .
+}
+
+post_install() {
+	vlicense LICENSE-APACHE
+	vlicense LICENSE-MIT
+}
