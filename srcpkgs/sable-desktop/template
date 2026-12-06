@@ -1,0 +1,49 @@
+# Template file for 'sable-desktop'
+pkgname=sable-desktop
+version=26.12.3
+revision=1
+_llvmver=23
+_electronver=35
+archs="x86_64"
+build_helper=rust
+hostmakedepends="pnpm wasm-bindgen cargo rust-wasm clang
+ lld${_llvmver} binaryen electron-tasje"
+makedepends="openssl-devel pipewire-devel"
+depends="electron${_electronver}"
+short_desc="Almost stable Matrix client"
+maintainer="Naz <ndpm13@ch-naseem.com>"
+license="AGPL-3.0-only"
+homepage="https://sable.moe/"
+changelog="https://git.sable.moe/SableClient/sable-next/raw/branch/main/CHANGELOG.md"
+distfiles="https://git.sable.moe/SableClient/sable-next/archive/v${version}.tar.gz"
+checksum=e7b9d94f02e18335faebc562e3c838c284f4f732af96a9e6585e7f5d0e76a073
+
+pre_build() {
+	pnpm install --frozen-lockfile
+}
+
+do_build() {
+	export CC_wasm32_unknown_unknown=clang
+	pnpm build
+
+	cd electron
+	pnpm build
+	tasje --config electron-builder.stable.yml pack
+}
+
+do_install() {
+	vmkdir usr/lib/${pkgname}
+	vcopy tasje_out/resources usr/lib/${pkgname}
+
+	sed "s/@electronver@/${_electronver}/g" ${FILESDIR}/${pkgname}.sh > ${TMPDIR}/${pkgname}.sh
+	vbin ${TMPDIR}/${pkgname}.sh ${pkgname}
+
+	for res in 32x32 64x64 128x128 256x256; do
+		vinstall packaging/flatpak/icons/${res}.png 644 \
+			usr/share/icons/hicolor/${res}/apps sable-next.png
+	done
+
+	vinstall tasje_out/sable-next.desktop 644 usr/share/applications
+
+	vlicense LICENSE
+}
