@@ -1,0 +1,55 @@
+# Template file for 'binaryen'
+pkgname=binaryen
+version=134
+revision=1
+_gtestver=1.11.0
+_testsuitever=4b24564
+_fuzztestver=2026-06-29
+_mimallocver=2.2.4
+archs="x86_64"
+build_style=cmake
+short_desc="Optimizer and compiler/toolchain library for WebAssembly"
+maintainer="Naz <ndpm13@ch-naseem.com>"
+license="Apache-2.0"
+homepage="https://github.com/WebAssembly/binaryen"
+changelog="https://github.com/WebAssembly/binaryen/raw/refs/heads/main/CHANGELOG.md"
+distfiles="
+ https://github.com/WebAssembly/binaryen/archive/refs/tags/version_${version}.tar.gz
+ https://github.com/google/googletest/archive/refs/tags/release-${_gtestver}.tar.gz
+ https://github.com/WebAssembly/testsuite/archive/${_testsuitever}.tar.gz
+ https://github.com/google/fuzztest/archive/refs/tags/${_fuzztestver}.tar.gz
+ https://github.com/microsoft/mimalloc/archive/refs/tags/v${_mimallocver}.tar.gz"
+checksum="009e0f68a5a9a688f56c78e0af1610b47cfb7439d7e2eee7791deb63c8eddbcd
+ b4870bf121ff7795ba20d20bcdd8627b8e088f2d1dab299a031c1034eddc93d5
+ eb0825d6f601b81c70db41aea3c3b35848dc1de7859ecbd01ac89807f8e14891
+ f012eb72e85f0601e51495bcb1c9e9d14b92982f58e4643cfc08a534c4eca7a2
+ 754a98de5e2912fddbeaf24830f982b4540992f1bab4a0a8796ee118e0752bda"
+skip_extraction="
+ release-${_gtestver}.tar.gz
+ ${_testsuitever}.tar.gz
+ ${_fuzztestver}.tar.gz
+ v${_mimallocver}.tar.gz"
+
+CXXFLAGS="-Wno-error=deprecated-declarations -Wno-error=suggest-override -Wno-error=sign-compare"
+
+if [ "$XBPS_CHECK_PKGS" ]; then
+	configure_args+=" -DBUILD_TESTS=ON"
+else
+	configure_args+=" -DBUILD_TESTS=OFF"
+fi
+
+post_extract() {
+	vsrcextract -C third_party/googletest "release-${_gtestver}.tar.gz"
+	vsrcextract -C test/spec/testsuite "${_testsuitever}.tar.gz"
+	vsrcextract -C third_party/fuzztest "${_fuzztestver}.tar.gz"
+	vsrcextract -C third_party/mimalloc "v${_mimallocver}.tar.gz"
+}
+
+binaryen-devel_package() {
+	depends="binaryen>=${version}_${revision}"
+	short_desc+=" - development files"
+	pkg_install() {
+		vmove usr/include
+		vmove "usr/lib/*.so"
+	}
+}
