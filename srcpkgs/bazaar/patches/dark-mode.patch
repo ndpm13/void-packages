@@ -1,0 +1,66 @@
+diff --git a/data/io.github.kolunmi.Bazaar.gschema.xml b/data/io.github.kolunmi.Bazaar.gschema.xml
+index 62860ba..92573f1 100644
+--- a/data/io.github.kolunmi.Bazaar.gschema.xml
++++ b/data/io.github.kolunmi.Bazaar.gschema.xml
+@@ -75,6 +75,10 @@
+       <summary>Auto Update Notifications</summary>
+       <description>Show a notification after apps are automatically updated in the background</description>
+     </key>
++    <key type="b" name="dark-mode">
++        <default>false</default>
++		<summary>Dark Mode</summary>
++    </key>
+     <key name="last-update-check" type="x">
+       <default>0</default>
+       <summary>Last Update Check</summary>
+diff --git a/src/bz-preferences-dialog.blp b/src/bz-preferences-dialog.blp
+index da6d124..53dd7b0 100644
+--- a/src/bz-preferences-dialog.blp
++++ b/src/bz-preferences-dialog.blp
+@@ -71,6 +71,15 @@ template $BzPreferencesDialog: Adw.PreferencesDialog {
+       }
+     }
+ 
++    Adw.PreferencesGroup appearance_group {
++      title: _("Appearance");
++
++      Adw.SwitchRow dark_mode_switch {
++        use-underline: true;
++        title: _("Dark Mode");
++      }
++    }
++
+     Adw.PreferencesGroup {
+       title: _("Content Filters");
+ 
+diff --git a/src/bz-preferences-dialog.c b/src/bz-preferences-dialog.c
+index 0fe929b..cee0e4b 100644
+--- a/src/bz-preferences-dialog.c
++++ b/src/bz-preferences-dialog.c
+@@ -74,6 +74,7 @@ struct _BzPreferencesDialog
+   /* Template widgets */
+   GtkCheckButton *automatic_updates_check;
+   AdwSwitchRow   *auto_notif_switch;
++  AdwSwitchRow   *dark_mode_switch;
+   AdwSwitchRow   *only_foss_switch;
+   AdwSwitchRow   *only_flathub_switch;
+   AdwSwitchRow   *only_verified_switch;
+@@ -216,6 +217,10 @@ bind_settings (BzPreferencesDialog *self)
+                    self->auto_notif_switch, "active",
+                    G_SETTINGS_BIND_DEFAULT);
+ 
++  g_settings_bind (self->settings, "dark-mode",
++                   self->dark_mode_switch, "active",
++                   G_SETTINGS_BIND_DEFAULT);
++
+   g_signal_connect_object (
+       self->settings,
+       "changed::global-progress-bar-theme",
+@@ -395,6 +400,7 @@ bz_preferences_dialog_class_init (BzPreferencesDialogClass *klass)
+   gtk_widget_class_bind_template_child (widget_class, BzPreferencesDialog, hide_eol_switch);
+   gtk_widget_class_bind_template_child (widget_class, BzPreferencesDialog, automatic_updates_check);
+   gtk_widget_class_bind_template_child (widget_class, BzPreferencesDialog, auto_notif_switch);
++  gtk_widget_class_bind_template_child (widget_class, BzPreferencesDialog, dark_mode_switch);
+   gtk_widget_class_bind_template_callback (widget_class, auto_updates_toggled_cb);
+ }
+ 
